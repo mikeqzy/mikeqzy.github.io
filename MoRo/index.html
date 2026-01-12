@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="description"
-        content="Deformable Neural Radiance Fields creates free-viewpoint portraits (nerfies) from casually captured videos.">
-  <meta name="keywords" content="Nerfies, D-NeRF, NeRF">
+        content="MoRo robustly reconstructs accurate and physically plausible human motion from monocular videos captured with a static camera, even under severe occlusions.">
+  <meta name="keywords" content="MoRo">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nerfies: Deformable Neural Radiance Fields</title>
+  <title>MoRo</title>
 
   <!-- Global site tag (gtag.js) - Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
@@ -32,7 +32,7 @@
   <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
-  <link rel="icon" href="./static/images/favicon.svg">
+  <!-- <link rel="icon" href="./static/images/favicon.svg"> -->
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script defer src="./static/js/fontawesome.all.min.js"></script>
@@ -52,35 +52,25 @@
             <span class="author-block">
               <a href="https://mikeqzy.github.io">Zhiyin Qian</a><sup>1</sup>,</span>
             <span class="author-block">
-              <a href="https://utkarshsinha.com">Siwei Zhang</a><sup>2</sup>,</span>
+              <a href="https://sanweiliti.github.io">Siwei Zhang</a><sup>2</sup>,</span>
             <span class="author-block">
-              <a href="https://jonbarron.info">Bharat Lal Bhatnagar</a><sup>2</sup>,
+              <a href="https://virtualhumans.mpi-inf.mpg.de/people/Bhatnagar.html">Bharat Lal Bhatnagar</a><sup>2</sup>,
             </span>
             <span class="author-block">
-              <a href="http://sofienbouaziz.com">Federica Bogo</a><sup>2</sup>,
+              <a href="https://fbogo.github.io/">Federica Bogo</a><sup>2</sup>,
             </span>
             <span class="author-block">
-              <a href="https://www.danbgoldman.com">Siyu Tang</a><sup>1</sup>
+              <a href="https://vlg.inf.ethz.ch/team/Prof-Dr-Siyu-Tang.html">Siyu Tang</a><sup>1</sup>
             </span>
           </div>
 
           <div class="is-size-5 publication-authors">
             <span class="author-block"><sup>1</sup>ETH Zürich,</span>
-            <span class="author-block"><sup>2</sup>Meta</span>
+            <span class="author-block"><sup>2</sup>Meta Reality Labs</span>
           </div>
 
           <div class="column has-text-centered">
             <div class="publication-links">
-              <!-- PDF Link. -->
-              <!-- <span class="link-block">
-                <a href="https://arxiv.org/pdf/2011.12948"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fas fa-file-pdf"></i>
-                  </span>
-                  <span>Paper</span>
-                </a>
-              </span> -->
               <span class="link-block">
                 <a href="https://arxiv.org/abs/2011.12948"
                    class="external-link button is-normal is-rounded is-dark">
@@ -91,7 +81,7 @@
                 </a>
               </span>
               <!-- Video Link. -->
-              <span class="link-block">
+              <!-- <span class="link-block">
                 <a href="https://www.youtube.com/watch?v=MrKrnHhk8IA"
                    class="external-link button is-normal is-rounded is-dark">
                   <span class="icon">
@@ -99,7 +89,7 @@
                   </span>
                   <span>Video</span>
                 </a>
-              </span>
+              </span> -->
               <!-- Code Link. -->
               <span class="link-block">
                 <a href="https://github.com/google/nerfies"
@@ -117,6 +107,271 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <h2 class="subtitle has-text-centered">
+        <strong>TL;DR:</strong> Given a monocular video captured from a static camera, MoRo robustly reconstructs accurate and physically plausible human motion, even under challenging occlusion scenarios.
+      </h2>
+      <video id="teaser" autoplay controls muted loop playsinline height="100%">
+        <source src="./assets/intro.mp4"
+                type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        <strong>Left:</strong> Our predicted 3D human motion overlaid on the input video.
+        <br>
+        <strong>Right:</strong> Reconstructed 3D human motion in global space, compared with ground truth and baselines.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Human motion reconstruction from monocular videos is a fundamental challenge in computer vision, with broad applications in AR/VR, robotics, and digital content creation, but remains challenging under frequent occlusions in real-world settings. 
+            Existing regression-based methods are efficient but fragile to missing observations, while optimization- and diffusion-based approaches improve robustness at the cost of slow inference speed and heavy preprocessing steps. 
+          </p>
+          <p>
+            To address these limitations, we leverage recent advances in generative masked modeling and present <strong>MoRo</strong>: <strong>M</strong>asked m<strong>o</strong>deling for human motion <strong>R</strong>ecovery under <strong>O</strong>cclusions. MoRo is an occlusion-robust, end-to-end generative framework that formulates motion reconstruction as a video-conditioned task, and efficiently recover human motion in a consistent global coordinate system from RGB videos.
+            By masked modeling, MoRo naturally handles occlusions while enabling efficient, end-to-end inference. 
+          </p>
+          <p>
+            To overcome the scarcity of paired video–motion data, we design a cross-modality learning scheme that learns multi-modal priors from a set of heterogeneous datasets: (i) a trajectory-aware motion prior trained on MoCap datasets, (ii) an image-conditioned pose prior trained on image-pose datasets, capturing diverse frame-level poses, and (iii) a video-conditioned masked transformer that fuses motion and pose priors, finetuned on video–motion datasets to integrate visual cues with motion dynamics for robust inference.
+          </p>
+          <p>
+            Extensive experiments on EgoBody and RICH demonstrate that MoRo substantially outperforms state-of-the-art methods in accuracy and motion realism under occlusions, while performing on-par in non-occluded scenarios. MoRo achieves real-time inference at 70 FPS on a single H200 GPU. 
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Method. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Method</h2>
+        <div class="content has-text-centered">
+          <img src="./assets/pipeline.png"
+               class="pipeline-image"
+               alt="MoRo pipeline illustration."/>
+        </div>
+        <div class="content has-text-justified">
+          <p>
+            <strong>MoRo</strong> features three main components: the image encoder, the motion encoder and the decoder. Given a monocular video sequence, we utilize the image encoder to extract per-frame image features and estimate a coarse global trajectory, which is canonicalized and serves as the input to the motion encoder. Along with masked local pose tokens, the motion encoder encodes a trajectory-aware motion prior via recovering the complete local pose tokens and denoising the global trajectory. The cross-modality decoder fuses the intermediate feature from both encoders via a spatial-temporal transformer to refine the camera-space global trajectory and predict a conditional categorical distribution for sampling the local pose tokens, which are then smoothed for enhanced motion realism.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Method. -->
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Global Motion Reconstruction -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Global Motion Reconstruction</h2>
+        
+        <!-- EgoBody Results -->
+        <h3 class="title is-4">Results on EgoBody</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EgoBody Global Carousel -->
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div id="egobody-global-carousel" class="carousel results-carousel">
+        <div class="item item-egobody-global-1">
+          <video poster="" id="egobody-global-1" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_egobody/recording_20220318_S33_S34_01-sub_3-0.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-egobody-global-2">
+          <video poster="" id="egobody-global-2" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_egobody/recording_20220318_S33_S34_02-sub_3-0-1.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-egobody-global-3">
+          <video poster="" id="egobody-global-3" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_egobody/recording_20220318_S33_S34_02-sub_3-0-2.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-egobody-global-4">
+          <video poster="" id="egobody-global-4" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_egobody/recording_20211004_S12_S20_04-sub_1-1.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- PROX Results -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h3 class="title is-4">Results on PROX</h3>
+        <!-- <div class="content has-text-justified">
+          <p>
+            MoRo reconstructs globally consistent human motion from PROX videos.
+          </p>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROX Global Carousel -->
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div id="prox-global-carousel" class="carousel results-carousel">
+        <div class="item item-prox-global-1">
+          <video poster="" id="prox-global-1" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_prox/N3Library_03403_02.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-prox-global-2">
+          <video poster="" id="prox-global-2" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_prox/N0Sofa_00145_01.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-prox-global-3">
+          <video poster="" id="prox-global-3" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_prox/MPH1Library_00034_01.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-prox-global-4">
+          <video poster="" id="prox-global-4" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/vis_prox/N3Office_03301_01.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Comparison with Baselines -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Comparison with Baselines</h2>
+        <!-- <p>
+          We show the rendering results of MoRo and state-of-the-art baselines on EgoBody and RICH datasets.
+        </p> -->
+        
+        <!-- EgoBody Comparisons -->
+        <h3 class="title is-4">Results on EgoBody</h3>
+        <!-- <div class="content has-text-justified">
+          <p>
+            Note that RoHM was run on the raw input video, whereas the other methods used undistorted videos as input.
+          </p>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</section>
+  
+<!-- EgoBody Carousel -->
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div id="egobody-comparison-carousel" class="carousel results-carousel">
+        <div class="item item-egobody-comp-1">
+          <video poster="" id="egobody-comp-1" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/comparison_egobody/recording_20220318_S33_S34_01_GRPOWG.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-egobody-comp-2">
+          <video poster="" id="egobody-comp-2" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/comparison_egobody/recording_20220315_S21_S30_03_GRPOWG.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-egobody-comp-3">
+          <video poster="" id="egobody-comp-3" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/comparison_egobody/recording_20211004_S12_S20_03_GRPOWG.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+    
+    <div class="content has-text-centered">
+      <p>
+        *Note that RoHM was run on the raw input video, whereas the other methods used undistorted videos as input.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- RICH Comparisons -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h3 class="title is-4">Results on RICH</h3>
+        <!-- <div class="content has-text-justified">
+          <p>
+            We compare MoRo with state-of-the-art baselines on the RICH dataset.
+          </p>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RICH Carousel -->
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div id="rich-comparison-carousel" class="carousel results-carousel">
+        <div class="item item-rich-comp-1">
+          <video poster="" id="rich-comp-1" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/comparison_rich/Gym_010_dips2_cam_05_OPWG.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-rich-comp-2">
+          <video poster="" id="rich-comp-2" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/comparison_rich/Gym_011_pushup2_cam_03_OPWG.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-rich-comp-3">
+          <video poster="" id="rich-comp-3" autoplay controls muted loop playsinline height="100%">
+            <source src="./assets/comparison_rich/LectureHall_019_wipingchairs1_cam_01_OPWG.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{qian2026moro,
+  author    = {Qian, Zhiyin and Zhang, Siwei and Bhatnagar, Bharat Lal and Bogo, Federica and Tang, Siyu},
+  title     = {Masked Modeling for Human Motion Recovery Under Occlusions},
+  booktitle = {3DV}
+  year      = {2026},
+}</code></pre>
   </div>
 </section>
 
