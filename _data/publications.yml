@@ -1,5 +1,14 @@
 main:
 
+  - title: "Masked Modeling for Human Motion Recovery Under Occlusions"
+    authors: <strong>Zhiyin Qian</strong>, Siwei Zhang, Bharat Lal Bhatnagar, Federica Bogo, Siyu Tang
+    conference_short: 3DV
+    conference: International Conference on 3D Vision <strong>(3DV)</strong>, 2026. 
+    pdf: https://arxiv.org/abs/2601.16079
+    code: https://github.com/mikeqzy/MoRo
+    page: https://mikeqzy.github.io/MoRo
+    image: ./assets/img/publication/MoRo.gif
+
   - title: "3DGS-Avatar: Animatable Avatars via Deformable 3D Gaussian Splatting"
     authors: <strong>Zhiyin Qian</strong>, Shaofei Wang, Marko Mihajlovic, Andreas Geiger, Siyu Tang
     conference_short: CVPR
@@ -7,9 +16,7 @@ main:
     pdf: https://arxiv.org/abs/2312.09228.pdf
     code: https://github.com/mikeqzy/3dgs-avatar-release
     page: https://neuralbodies.github.io/3DGS-Avatar/index.html
-    # bibtex: https://bib.yliu.me/MICCAI23.txt
     image: ./assets/img/publication/3DGS-Avatar.gif
-    # notes: Early Accept
 
   - title: "EgoBody: Human Body Shape and Motion of Interacting People from Head-Mounted Devices"
     authors: Siwei Zhang, Qianli Ma, Yan Zhang, <strong>Zhiyin Qian</strong>, Taein Kwon, Marc Pollefeys, Federica Bogo, Siyu Tang
