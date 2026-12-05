@@ -12,6 +12,8 @@ My research focuses on human motion modeling and 3D reconstruction.
 
 ## News
 
+**[2026/06]** Our paper ReViV has been accepted at ECCV 2026! 🎉
+
 **[2025/11]** Our paper MoRo has been accepted at 3DV 2026! See you in Vancouver!
 
 **[2024/03]** I start my PhD study at ETH.    

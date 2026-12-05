@@ -9,7 +9,12 @@
 <div class="pub-row">
   <div class="col-sm-3 abbr" style="position: relative;padding-right: 15px;padding-left: 15px;">
     {% if link.image %} 
+    {% assign image_ext = link.image | split: '.' | last | downcase %}
+    {% if image_ext == 'mp4' or image_ext == 'webm' %}
+    <video src="{{ link.image }}" class="teaser img-fluid z-depth-1" style="max-width:100%;" autoplay muted loop playsinline preload="auto"></video>
+    {% else %}
     <img src="{{ link.image }}" class="teaser img-fluid z-depth-1" style="width=100;height=40%">
+    {% endif %}
     {% endif %}
     {% if link.conference_short %} 
     <abbr class="badge">{{ link.conference_short }}</abbr>
