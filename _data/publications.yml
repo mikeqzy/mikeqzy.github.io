@@ -2,7 +2,7 @@ main:
 
   - title: "ReViV: Reconstructing the Viewer and the View in 4D from Monocular Egocentric Video"
     authors: Xiaozhong Lyu*, Gen Li*, <strong>Zhiyin Qian</strong>, Xucong Zhang, Marc Pollefeys, Siyu Tang
-    author_note: "* Equal contribution; author order interchangeable."
+    author_note: "* Equal contribution, order interchangeable."
     conference_short: ECCV
     conference: European Conference on Computer Vision <strong>(ECCV)</strong>, 2026.
     pdf: https://arxiv.org/abs/2607.17790
