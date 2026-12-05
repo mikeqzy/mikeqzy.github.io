@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHASER: Consistent Human-Anchored Metric Reconstruction of People, Scene and Camera with Motion Priors</title>
+<meta name="description" content="CHASER reconstructs people, scene and camera from a monocular video in one metric world frame, with plausible, image-aligned human motion.">
+<meta property="og:title" content="CHASER">
+<meta property="og:description" content="Consistent human-anchored metric reconstruction of people, scene and camera with motion priors.">
+<meta property="og:image" content="static/images/teaser.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css?v=8">
+<link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap navin">
+    <a class="brand" href="#top">CHASER</a>
+    <div class="navlinks">
+      <a href="#abstract">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#viewer">Interactive 3D</a>
+      <a href="#results">Results</a>
+      <a href="#comparisons">Comparisons</a>
+      <a href="#ablation">Ablation</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap narrow center">
+    <div class="eyebrow">arXiv 2026</div>
+    <h1 class="title">CHASER</h1>
+    <p class="subtitle">
+      <b>C</b>onsistent <b>H</b>uman-<b>A</b>nchored Metric Reconstruction of People,
+      <b>S</b>cene and Cam<b>e</b>ra with Motion P<b>r</b>iors
+    </p>
+    <p class="authors">
+      <span class="author"><a href="https://mikeqzy.github.io/">Zhiyin Qian</a><sup>1</sup></span>
+      <span class="author"><a href="https://sanweiliti.github.io/">Siwei Zhang</a><sup>2</sup></span>
+      <span class="author"><a href="https://virtualhumans.mpi-inf.mpg.de/people/Bhatnagar.html">Bharat Lal Bhatnagar</a><sup>2</sup></span>
+      <span class="author"><a href="https://fbogo.github.io/">Federica Bogo</a><sup>2</sup></span>
+      <span class="author"><a href="https://vlg.inf.ethz.ch/team/Prof-Dr-Siyu-Tang.html">Siyu Tang</a><sup>1</sup></span>
+    </p>
+    <p class="affil"><span><sup>1</sup>ETH Zürich</span><span><sup>2</sup>Meta Reality Labs</span></p>
+    <!-- TODO on release: set href on Paper (the arXiv page) / Code and drop "disabled" and the "soon" tag -->
+    <div class="buttons">
+      <a class="btn disabled" title="Coming soon"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Paper <span class="soon">soon</span></a>
+      <a class="btn disabled" title="Code coming soon"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Code <span class="soon">soon</span></a>
+      <a class="btn" href="#viewer"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z M12 12l9-5 M12 12v10 M12 12L3 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Interactive 3D</a>
+      <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3-5 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>BibTeX</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <figure class="teaser">
+      <video class="autoplay" autoplay muted loop playsinline preload="auto" poster="static/thumbs/teaser.jpg" data-video="teaser"></video>
+      <figcaption>
+        From a monocular video (inset), CHASER jointly recovers the <b>people</b>, the <b>scene</b> and the
+        <b>camera</b> in a common <b>metric world frame</b>. Sequence from EMDB.
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap" id="tldr">
+  <div class="claims">
+    <div class="claim">
+      <span class="claim-n">01</span>
+      <div>
+        <h3>People, scene and camera in one metric world frame</h3>
+        <p>From a monocular video, CHASER reconstructs all people, the scene and the camera trajectory in a common
+          metric world frame. Estimated human bodies serve as metric references: they calibrate the scene scale and
+          place each person accurately within the scene.</p>
+      </div>
+    </div>
+    <div class="claim">
+      <span class="claim-n">02</span>
+      <div>
+        <h3>Plausible motion, aligned with the video</h3>
+        <p>A generative motion prior trained on large-scale motion capture yields plausible world-space motion.
+          Projected with the reconstructed camera, the same motion remains aligned with the input video, so
+          plausibility does not come at the cost of image alignment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="abstract"><div class="wrap">
+  <h2>Abstract</h2>
+  <p class="abstract">
+    Jointly reconstructing human motion, scene geometry, and camera trajectories from monocular video in a common
+    metric world frame remains challenging. Despite recent progress, existing methods struggle to simultaneously
+    achieve <b>accurate, metric-scale human-scene reconstruction, plausible motion, and faithful image alignment</b>. The
+    scarcity of jointly annotated human-scene data further motivates effective exploitation of complementary
+    geometric, human, and motion priors. We therefore present CHASER, a two-stage framework designed to preserve the
+    strengths of these priors while leveraging their complementary information to overcome their individual
+    limitations. First, we introduce a <b>human-prompted scene reconstruction</b> module that conditions a frozen scene
+    reconstruction backbone on pretrained human features to improve human-scene relative placement; we further
+    leverage <b>estimated human bodies as metric references</b> to recover scene scale through robust, training-free
+    fitting, avoiding learned scale prediction from limited training data. Second, we incorporate a <b>generative motion
+    prior</b> trained on large-scale motion capture data to recover plausible world-space motion. Finally, a <b>learned
+    fusion mechanism</b> combines generated motion with image-aligned observations, while <b>scene-aware guidance</b> encourages
+    physically plausible human-scene interactions. Our framework <b>recovers humans, scene, and camera in a unified
+    metric world frame</b>, producing a consistent reconstruction that is <b>accurate, temporally plausible, and aligned with
+    the input video</b>. Extensive experiments demonstrate substantial improvements in human motion reconstruction and
+    metric scene accuracy over existing approaches.
+  </p>
+  <figure class="fig zoomable">
+    <img src="static/images/teaser.webp" alt="Teaser: input video, the metric reconstruction of people, scene and camera, and image-aligned bodies" loading="lazy">
+    <figcaption>Reconstruction of an EMDB sequence in which the subject descends a spiral staircase. The bodies rest on
+      the reconstructed steps and remain aligned with the input frames (right).</figcaption>
+  </figure>
+</div></section>
+
+<section class="wrap" id="method">
+  <h2>Method</h2>
+  <p class="lead">CHASER consists of two stages. The <b>reconstruction stage</b> jointly recovers humans, scene and
+    camera and registers them in a common metric world frame. The <b>refinement stage</b> conditions a generative
+    motion prior on this reconstruction to recover plausible motion while preserving image alignment.</p>
+  <figure class="fig zoomable wide-fig">
+    <img src="static/images/pipeline.webp" alt="CHASER pipeline" loading="lazy">
+  </figure>
+
+  <div class="stage">
+    <div class="stage-tag">Stage 1 &middot; Reconstruction</div>
+    <div class="steps">
+      <div class="step">
+        <h3><span class="n">1</span>Human-prompted scene reconstruction</h3>
+        <p>Human tokens from PromptHMR are injected as learned prompts into every layer of the frozen Pi3X. This
+          preserves its geometric prior while improving human-scene relative placement.</p>
+        <figure class="diagram-box">
+<svg class="diagram" viewBox="0 0 600 300" role="img" aria-label="Learned prompts appended to the tokens of a frozen attention layer"><defs><marker id="up" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><path d="M0 0L10 5L0 10z" fill="#12161f"/></marker></defs><path d="M300 92V70" stroke="#12161f" stroke-width="3" stroke-dasharray="7 5"/><circle cx="300" cy="52" r="2.6" fill="#12161f"/><circle cx="300" cy="44" r="2.6" fill="#12161f"/><circle cx="300" cy="60" r="2.6" fill="#12161f"/><path d="M300 36V14" stroke="#12161f" stroke-width="3" marker-end="url(#up)"/><text x="316" y="30" class="d-mut">next layer, fresh prompts</text><rect x="40" y="92" width="520" height="52" rx="14" fill="#e6eefb" stroke="#9fb6e0" stroke-width="1.5"/><text x="300" y="126" text-anchor="middle" class="d-big">Attention layer <tspan font-style="italic">T</tspan><tspan font-size="14" dy="5" font-style="italic">l</tspan></text><text x="540" y="104" text-anchor="middle" class="d-emoji">❄️</text><path d="M300 182V144" stroke="#12161f" stroke-width="3" stroke-dasharray="7 5"/><path d="M70 182H56V290H70M530 182H544V290H530" fill="none" stroke="#12161f" stroke-width="3"/><polygon points="96,214 105,205 127,205 118,214" fill="#eef1f5" stroke="#3b4352" stroke-width="1.3" stroke-linejoin="round"/><rect x="96" y="214" width="22" height="64" fill="#fff" stroke="#3b4352" stroke-width="1.3"/><polygon points="118,214 127,205 149,205 140,214" fill="#eef1f5" stroke="#3b4352" stroke-width="1.3" stroke-linejoin="round"/><rect x="118" y="214" width="22" height="64" fill="#fff" stroke="#3b4352" stroke-width="1.3"/><polygon points="140,214 149,205 171,205 162,214" fill="#eef1f5" stroke="#3b4352" stroke-width="1.3" stroke-linejoin="round"/><rect x="140" y="214" width="22" height="64" fill="#fff" stroke="#3b4352" stroke-width="1.3"/><polygon points="162,214 171,205 193,205 184,214" fill="#eef1f5" stroke="#3b4352" stroke-width="1.3" stroke-linejoin="round"/><rect x="162" y="214" width="22" height="64" fill="#fff" stroke="#3b4352" stroke-width="1.3"/><polygon points="184,214 193,205 215,205 206,214" fill="#eef1f5" stroke="#3b4352" stroke-width="1.3" stroke-linejoin="round"/><rect x="184" y="214" width="22" height="64" fill="#fff" stroke="#3b4352" stroke-width="1.3"/><polygon points="206,214 215,205 237,205 228,214" fill="#eef1f5" stroke="#3b4352" stroke-width="1.3" stroke-linejoin="round"/><rect x="206" y="214" width="22" height="64" fill="#fff" stroke="#3b4352" stroke-width="1.3"/><polygon points="228,214 237,205 237,269 228,278" fill="#eef1f5" stroke="#3b4352" stroke-width="1.3" stroke-linejoin="round"/><rect x="388" y="190" width="108" height="94" rx="10" fill="#fbe7e4"/><polygon points="412,214 421,205 443,205 434,214" fill="#f4c1c5" stroke="#9c3d48" stroke-width="1.3" stroke-linejoin="round"/><rect x="412" y="214" width="22" height="64" fill="#ec9ba2" stroke="#9c3d48" stroke-width="1.3"/><polygon points="434,214 443,205 465,205 456,214" fill="#f4c1c5" stroke="#9c3d48" stroke-width="1.3" stroke-linejoin="round"/><rect x="434" y="214" width="22" height="64" fill="#ec9ba2" stroke="#9c3d48" stroke-width="1.3"/><polygon points="456,214 465,205 465,269 456,278" fill="#f4c1c5" stroke="#9c3d48" stroke-width="1.3" stroke-linejoin="round"/><text x="474" y="214" text-anchor="middle" class="d-emoji">🔥</text><polygon points="374,236 350,236 350,226 326,246 350,266 350,256 374,256" fill="#f0a77a"/><text x="350" y="292" text-anchor="middle" class="d-lab">Append</text></svg>
+          
+        </figure>
+      </div>
+      <div class="step">
+        <h3><span class="n">2</span>Human-anchored metric scale</h3>
+        <p>Estimated metric bodies serve as scale references. A robust, training-free fit calibrates the scene scale,
+          avoiding a scale predictor learned from scarce human-scene data.</p>
+        <div class="pair">
+          <figure><img src="static/images/scale_pi3x.webp" alt="Pi3X scale" loading="lazy"><figcaption>Pi3X scale</figcaption></figure>
+          <figure><img src="static/images/scale_anchored.webp" alt="Human-anchored scale" loading="lazy"><figcaption>Human-anchored</figcaption></figure>
+        </div>
+      </div>
+      <div class="step">
+        <h3><span class="n">3</span>Rigid stitching</h3>
+        <p>Long videos are processed in overlapping windows, each anchored to its own metric scale. Rigid
+          registration on the overlapping frames yields a consistent scene and camera trajectory, and limits the
+          accumulation of scale errors.</p>
+        <figure class="single"><img src="static/images/stitching.webp" alt="Rigid stitching of windows" loading="lazy"></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-tag">Stage 2 &middot; Refinement</div>
+    <div class="steps">
+      <div class="step">
+        <h3><span class="n">4</span>Generative motion prior with gated fusion</h3>
+        <p>A masked generative motion model, pretrained on large-scale motion capture, recovers plausible world-space
+          motion from noisy observations. A learned gated fusion corrects the drifting generated root trajectory
+          toward the image-aligned observed one.</p>
+        <figure class="single vid">
+          <video class="lazy" muted loop playsinline preload="none" poster="static/thumbs/refine_occlusion.jpg" data-video="refine_occlusion"></video>
+          <figcaption><span class="sw orange"></span>reconstruction stage alone &nbsp; <span class="sw blue"></span>after refinement</figcaption>
+        </figure>
+      </div>
+      <div class="step">
+        <h3><span class="n">5</span>Scene-aware test-time guidance</h3>
+        <p>During decoding, guidance aligns the motion with detected 2D keypoints and with the reconstructed scene:
+          it penalizes body-scene penetration and encourages foot contact. Without it, feet can float above the
+          ground (left).</p>
+        <div class="pair">
+          <figure><img src="static/images/guide_without.webp" alt="Without guidance" loading="lazy"><figcaption>Without guidance</figcaption></figure>
+          <figure><img src="static/images/guide_with.webp" alt="With guidance" loading="lazy"><figcaption>With guidance</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="viewer">
+  <h2>Explore in 3D</h2>
+  <p class="lead">Orbit around our reconstructions and scrub through time. Use the menu at the top left of the viewer
+    to switch sequences, and the panel on the right to toggle the scene, bodies and camera.</p>
+  <div class="viewer-shell" id="viewerShell">
+    <div class="viewer-poster" id="viewerPoster">
+      <img src="static/images/viewer_poster_v2.jpg" alt="Interactive viewer preview">
+      <div class="viewer-cta">
+        <button class="btn big" id="launchViewer">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Launch the interactive viewer
+        </button>
+        <div class="hint">Two sequences: EMDB indoor loop &middot; 3DPW, multiple people. Loads 30&ndash;70&nbsp;MB per sequence.</div>
+      </div>
+    </div>
+  </div>
+  <p class="controls-help">Drag: orbit &middot; Scroll: zoom &middot; Right-drag: pan &middot; Space: play / pause
+    &middot; <a href="viewer/viewer.html" target="_blank" rel="noopener">Open full screen &nearr;</a></p>
+</section>
+
+<section class="wrap" id="results">
+  <h2>Qualitative results</h2>
+  <p class="lead">Each clip renders our reconstruction from a novel virtual viewpoint, with scene points in image
+    colours, bodies as meshes and the estimated camera as a grey frustum. In 3D, the recovered motion is
+    <b>plausible</b>: smooth, natural and in contact with the scene. The inset (top left) projects the same bodies
+    with our reconstructed camera onto the input video, where they remain <b>aligned with the image</b>.
+    Low-confidence scene points are filtered out, so the scene may appear sparser than the input.</p>
+  <div class="tabbed" data-group="res"></div>
+</section>
+
+<section class="wrap" id="comparisons">
+  <h2>Comparisons</h2>
+  <p class="lead">Comparison with joint human-scene reconstruction (Human3R) and world-grounded human motion
+    estimation (GVHMR, DuoMo). <span class="sw blue"></span>Ours &nbsp; <span class="sw grey"></span>ground truth.</p>
+  <div class="tabbed" data-group="cmp"></div>
+</section>
+
+<section class="wrap" id="ablation">
+  <h2>Ablation</h2>
+  <p class="lead">The reconstruction stage alone (<span class="sw orange"></span>Ours-Recon) versus the full method
+    (<span class="sw blue"></span>Ours).</p>
+  <div class="tabbed" data-group="abl"></div>
+</section>
+
+<!-- Hidden for now (user 12-03): the quantitative results and more results sections. A <template> is never rendered,
+     and tools/build_tables.py still fills the tables inside it. To restore, move the sections out of the template and
+     call buildGrid("moreGrid", MORE) in main.js. -->
+<template id="hiddenSections">
+<section class="wrap" id="numbers">
+  <h2>Quantitative results</h2>
+  <h3 class="tab-title">Camera and scene reconstruction</h3>
+  <p class="tab-cap">Camera trajectory on EMDB-2; depth on SLOPER4D and RICH. Best in <b>bold</b>, second best <u>underlined</u>.</p>
+  <div class="table-scroll">
+<!--TABLE:scene-->
+<table class="res"><thead><tr><th rowspan="3">Method</th><th colspan="2" class="grp">EMDB-2</th><th colspan="6" class="grp">SLOPER4D</th><th colspan="6" class="grp">RICH</th></tr><tr><th colspan="2">Camera</th><th colspan="2">Human, aligned</th><th colspan="2">Scene, aligned</th><th colspan="2">Scene, metric</th><th colspan="2">Human, aligned</th><th colspan="2">Scene, aligned</th><th colspan="2">Scene, metric</th></tr><tr><th>ATE<span class="arr">&darr;</span></th><th>RRE<span class="arr">&darr;</span></th><th>AbsRel<span class="arr">&darr;</span></th><th>&delta;<sub>1.25</sub><span class="arr">&uarr;</span></th><th>AbsRel<span class="arr">&darr;</span></th><th>&delta;<sub>1.25</sub><span class="arr">&uarr;</span></th><th>AbsRel<span class="arr">&darr;</span></th><th>&delta;<sub>1.25</sub><span class="arr">&uarr;</span></th><th>AbsRel<span class="arr">&darr;</span></th><th>&delta;<sub>1.25</sub><span class="arr">&uarr;</span></th><th>AbsRel<span class="arr">&darr;</span></th><th>&delta;<sub>1.25</sub><span class="arr">&uarr;</span></th><th>AbsRel<span class="arr">&darr;</span></th><th>&delta;<sub>1.25</sub><span class="arr">&uarr;</span></th></tr></thead><tbody><tr><td>CUT3R</td><td>7.823</td><td>5.909</td><td>18.84</td><td>80.4</td><td>12.36</td><td>86.9</td><td>28.64</td><td>39.2</td><td>5.91</td><td>96.9</td><td>5.79</td><td>93.6</td><td>15.44</td><td>76.0</td></tr><tr><td>TTT3R</td><td>1.055</td><td>1.292</td><td>20.14</td><td>77.5</td><td>12.04</td><td>86.7</td><td>28.53</td><td>34.9</td><td>5.61</td><td>97.7</td><td>5.24</td><td>94.7</td><td>15.14</td><td>76.5</td></tr><tr><td>Human3R</td><td>1.099</td><td>1.251</td><td>19.14</td><td>79.1</td><td>12.08</td><td>86.6</td><td>27.53</td><td>37.2</td><td>5.55</td><td><u>98.0</u></td><td>5.21</td><td>94.7</td><td>15.19</td><td>76.3</td></tr><tr><td>MapAnything</td><td>1.519</td><td>1.846</td><td>17.49</td><td>82.7</td><td>12.12</td><td>90.5</td><td>32.00</td><td>31.8</td><td>6.45</td><td>97.8</td><td>5.05</td><td><u>96.9</u></td><td>22.24</td><td>42.7</td></tr><tr><td>Pi3X</td><td><u>0.508</u></td><td><u>0.582</u></td><td><u>4.78</u></td><td><u>99.2</u></td><td><u>7.12</u></td><td><u>96.3</u></td><td><u>20.80</u></td><td><u>49.8</u></td><td><u>4.46</u></td><td><b>99.8</b></td><td><u>3.68</u></td><td><b>97.3</b></td><td><u>12.39</u></td><td><u>83.5</u></td></tr><tr class="ours"><td><b>Ours</b></td><td><b>0.294</b></td><td><b>0.577</b></td><td><b>3.32</b></td><td><b>99.8</b></td><td><b>5.99</b></td><td><b>97.2</b></td><td><b>7.22</b></td><td><b>96.5</b></td><td><b>3.28</b></td><td><b>99.8</b></td><td><b>3.46</b></td><td>96.8</td><td><b>7.72</b></td><td><b>96.4</b></td></tr></tbody></table>
+<!--/TABLE:scene-->
+  </div>
+  <h3 class="tab-title">World-grounded human motion</h3>
+  <p class="tab-cap">EMDB-2 and RICH. GT input: whether a method receives the ground-truth camera intrinsics (Int.) or
+    extrinsics (Ext.); (&#10003;) on RICH only. <sup>&dagger;</sup>Reported by the authors; all other baselines run from
+    their released code and are scored with one evaluation script. WHAM, GVHMR, GEM and DuoMo are reported with their
+    world-space predictions. Best in <b>bold</b>, second best <u>underlined</u>.</p>
+  <div class="table-scroll">
+<!--TABLE:motion-->
+<table class="res"><thead><tr><th rowspan="2">Method</th><th colspan="2" class="grp">GT input</th><th colspan="7" class="grp">EMDB-2</th><th colspan="7" class="grp">RICH</th></tr><tr><th>Int.</th><th>Ext.</th><th>W-MPJPE<span class="arr">&darr;</span></th><th>WA-MPJPE<span class="arr">&darr;</span></th><th>RTE<span class="arr">&darr;</span></th><th>Jitter<span class="arr">&darr;</span></th><th>FS<span class="arr">&darr;</span></th><th>Reproj.<span class="arr">&darr;</span></th><th>PCK<span class="arr">&uarr;</span></th><th>W-MPJPE<span class="arr">&darr;</span></th><th>WA-MPJPE<span class="arr">&darr;</span></th><th>RTE<span class="arr">&darr;</span></th><th>Jitter<span class="arr">&darr;</span></th><th>FS<span class="arr">&darr;</span></th><th>Reproj.<span class="arr">&darr;</span></th><th>PCK<span class="arr">&uarr;</span></th></tr></thead><tbody><tr class="sep"><td colspan="18">Without scene reconstruction</td></tr><tr><td>WHAM</td><td><span class="xk">&#10007;</span></td><td><span class="ck">&#10003;</span></td><td>334.6</td><td>130.6</td><td>4.1</td><td>21.0</td><td>4.4</td><td>3458</td><td>0.6</td><td>193.0</td><td>113.1</td><td>4.5</td><td>18.9</td><td>3.7</td><td>168.5</td><td>16.6</td></tr><tr><td>TRAM</td><td><span class="ck">&#10003;</span></td><td><span class="ck">(&#10003;)</span></td><td>214.2</td><td>74.7</td><td>1.4</td><td>17.8</td><td>10.9</td><td>30.0</td><td>89.1</td><td>156.4</td><td>97.2</td><td>2.2</td><td>14.6</td><td>11.5</td><td>31.0</td><td>80.6</td></tr><tr><td>GVHMR</td><td><span class="ck">(&#10003;)</span></td><td><span class="ck">&#10003;</span></td><td>274.9</td><td>110.6</td><td>1.9</td><td>16.2</td><td><b>3.5</b></td><td>1232</td><td>0.7</td><td>126.3</td><td>78.8</td><td>2.4</td><td>12.8</td><td><b>3.0</b></td><td>93.5</td><td>32.3</td></tr><tr><td>PromptHMR-Vid</td><td><span class="xk">&#10007;</span></td><td><span class="ck">&#10003;</span></td><td>220.6</td><td>82.0</td><td><b>0.7</b></td><td>20.6</td><td>6.5</td><td>242.6</td><td>47.4</td><td>113.8</td><td>71.4</td><td>1.7</td><td>19.8</td><td>4.3</td><td>43.1</td><td>63.5</td></tr><tr><td>GEM</td><td><span class="ck">(&#10003;)</span></td><td><span class="ck">&#10003;</span></td><td>190.9</td><td>71.4</td><td><u>0.9</u></td><td>19.0</td><td>9.5</td><td>165.0</td><td>7.5</td><td>129.4</td><td>81.0</td><td>2.1</td><td>17.6</td><td>7.1</td><td>81.7</td><td>14.3</td></tr><tr><td>DuoMo</td><td><span class="ck">&#10003;</span></td><td><span class="ck">(&#10003;)</span></td><td>166.5</td><td>66.9</td><td>1.2</td><td><u>8.4</u></td><td><u>3.8</u></td><td>1045</td><td>12.4</td><td><b>77.6</b></td><td><b>52.3</b></td><td><u>1.3</u></td><td><u>5.3</u></td><td><u>3.1</u></td><td>35.2</td><td>75.0</td></tr><tr class="sep"><td colspan="18">With scene reconstruction</td></tr><tr><td>JOSH<sup>&dagger;</sup></td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td>174.7</td><td>68.9</td><td>1.3</td><td>9.1</td><td>12.1</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>UniSH<sup>&dagger;</sup></td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td>270.1</td><td>118.5</td><td>5.8</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>183.2</td><td>118.1</td><td>4.8</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>SHOW<sup>&dagger;</sup></td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td>262.3</td><td>109.1</td><td>2.1</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>172.7</td><td>107.3</td><td>2.2</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>UniCon3R<sup>&dagger;</sup></td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td>285.6</td><td>113.7</td><td>2.3</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>129.8</td><td>81.5</td><td>1.7</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>HARMONI<sup>&dagger;</sup></td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td>214.4</td><td>83.6</td><td>1.4</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>132.4</td><td>84.9</td><td>2.6</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr><tr><td>Human3R</td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td>269.7</td><td>112.2</td><td>2.2</td><td>225.0</td><td>31.6</td><td>48.1</td><td>65.1</td><td>184.5</td><td>109.9</td><td>3.3</td><td>164.2</td><td>25.9</td><td>68.0</td><td>47.2</td></tr><tr class="ours"><td>Ours-Recon</td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td><b>149.2</b></td><td><b>56.2</b></td><td>1.4</td><td>81.0</td><td>14.1</td><td><b>18.4</b></td><td><b>96.3</b></td><td>110.8</td><td>73.1</td><td>1.5</td><td>129.6</td><td>19.7</td><td><b>23.0</b></td><td><b>88.6</b></td></tr><tr class="ours"><td><b>Ours</b></td><td><span class="xk">&#10007;</span></td><td><span class="xk">&#10007;</span></td><td><u>163.4</u></td><td><u>61.8</u></td><td>1.4</td><td><b>5.9</b></td><td>4.8</td><td><u>22.0</u></td><td><u>94.3</u></td><td><u>92.0</u></td><td><u>59.5</u></td><td><b>1.1</b></td><td><b>3.9</b></td><td>4.1</td><td><u>26.2</u></td><td><u>85.6</u></td></tr></tbody></table>
+<!--/TABLE:motion-->
+  </div>
+  <p class="scroll-hint">Scroll the tables sideways on small screens.</p>
+</section>
+
+<section class="wrap" id="more">
+  <h2>More results</h2>
+  <div class="grid" id="moreGrid"></div>
+</section>
+</template>
+
+<section class="wrap" id="ack">
+  <h2>Acknowledgements</h2>
+  <p>This work was supported as part of the Swiss AI initiative by a grant from the Swiss National Supercomputing Centre (CSCS) under project ID a0271 on Alps, enabling large-scale training.</p>
+</section>
+
+<section class="wrap" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button class="copy" id="copyBib">Copy</button>
+<pre id="bibText">@article{qian2026chaser,
+  title   = {{CHASER}: Consistent Human-Anchored Metric Reconstruction of People,
+             Scene and Camera with Motion Priors},
+  author  = {Qian, Zhiyin and Zhang, Siwei and Bhatnagar, Bharat Lal and Bogo, Federica and Tang, Siyu},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap center">
+    <p>Some clips use person tracks that were corrected by hand before reconstruction.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" aria-label="Close">&times;</button>
+  <div class="lb-body"></div>
+</div>
+
+<script src="static/js/main.js?v=6"></script>
+</body>
+</html>
