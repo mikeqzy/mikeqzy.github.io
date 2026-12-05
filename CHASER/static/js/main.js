@@ -37,11 +37,10 @@ const TABBED = {
       text: "Under severe occlusion, Human3R gives implausible poses for the hidden body parts. With the generative motion prior, CHASER recovers realistic motion." },
     { id: "cmp_gvhmr_duomo_emdb78", tab: "vs GVHMR, DuoMo", data: "EMDB, stairs up and down", speed: "2×",
       text: "Ground truth in grey. The world-space motion of GVHMR and DuoMo drifts from the ground truth and from the image. CHASER gives one motion that is plausible and image-aligned." },
-    // Rendered 12-04 for the user to eyeball (paper/tools/figs/cmp_video.py, whole sequence, 2x).
+    // Rendered 12-04 (paper/tools/figs/cmp_video.py, whole sequence, 2x).
     { id: "cmp_gvhmr_duomo_emdb29", tab: "vs GVHMR, DuoMo", data: "EMDB, stairs up", speed: "2×",
       text: "Ground truth in grey. GVHMR and DuoMo fall behind the ground-truth path, and their bodies leave the person in the image. CHASER follows the path and stays on the person." },
-    { id: "cmp_gvhmr_duomo_emdb64", tab: "vs GVHMR, DuoMo", data: "EMDB, skateboard", speed: "2×",
-      text: "Ground truth in grey. On a skateboard there are no steps to follow. GVHMR barely moves and DuoMo drifts off the path. CHASER stays closer to the ridden path and aligned with the image." },
+    // cmp_gvhmr_duomo_emdb64 (EMDB skateboard) removed from the page (user 12-05); the clip stays in static/videos and on HF.
   ],
   abl: [
     { id: "abl_drone", tab: "Distant subject", data: "WHAM repository video", speed: "2×",

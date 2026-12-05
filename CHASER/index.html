@@ -74,19 +74,20 @@
     <div class="claim">
       <span class="claim-n">01</span>
       <div>
-        <h3>People, scene and camera in one metric world frame</h3>
-        <p>From a monocular video, CHASER reconstructs all people, the scene and the camera trajectory in a common
-          metric world frame. Estimated human bodies serve as metric references: they calibrate the scene scale and
-          place each person accurately within the scene.</p>
+        <h3>Unified metric reconstruction of humans, scene and camera</h3>
+        <p>CHASER reconstructs humans, scene geometry and camera trajectories from monocular video in a common metric
+          world frame. Human-specific features prompt a frozen scene reconstruction backbone to improve human-scene
+          relative placement, while the estimated metric bodies anchor the scene scale through robust, training-free
+          fitting.</p>
       </div>
     </div>
     <div class="claim">
       <span class="claim-n">02</span>
       <div>
-        <h3>Plausible motion, aligned with the video</h3>
-        <p>A generative motion prior trained on large-scale motion capture yields plausible world-space motion.
-          Projected with the reconstructed camera, the same motion remains aligned with the input video, so
-          plausibility does not come at the cost of image alignment.</p>
+        <h3>Plausible and image-aligned human motion</h3>
+        <p>A generative motion prior trained on large-scale motion capture data recovers temporally plausible
+          world-space motion. A learned fusion mechanism corrects the drift of the generated root trajectory toward
+          the observations, so the motion remains aligned with the input video under the reconstructed camera.</p>
       </div>
     </div>
   </div>
@@ -293,6 +294,6 @@
   <div class="lb-body"></div>
 </div>
 
-<script src="static/js/main.js?v=6"></script>
+<script src="static/js/main.js?v=7"></script>
 </body>
 </html>
